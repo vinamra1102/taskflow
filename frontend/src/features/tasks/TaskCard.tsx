@@ -1,39 +1,106 @@
-import { Task, TaskStatus } from "./useTasks";
+import { useState } from "react";
+import type { TaskOut, TaskStatus } from "@/api/types";
+import { useDeleteTask, useUpdateTask } from "./useTasks";
+import styles from "./TaskCard.module.css";
 
-const STATUS_STYLES: Record<TaskStatus, { bg: string; fg: string; label: string }> = {
-  todo: { bg: "#e5e7eb", fg: "#374151", label: "todo" },
-  in_progress: { bg: "#fef3c7", fg: "#92400e", label: "in progress" },
-  done: { bg: "#d1fae5", fg: "#065f46", label: "done" },
+const STATUS_LABEL: Record<TaskStatus, string> = {
+  todo: "todo",
+  in_progress: "in progress",
+  done: "done",
 };
 
-export default function TaskCard({ task }: { task: Task }) {
-  const s = STATUS_STYLES[task.status];
+const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
+  todo: "in_progress",
+  in_progress: "done",
+  done: "todo",
+};
+
+interface Props {
+  task: TaskOut;
+  onEdit: (task: TaskOut) => void;
+}
+
+function formatDueDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+export default function TaskCard({ task, onEdit }: Props) {
+  const updateMut = useUpdateTask();
+  const deleteMut = useDeleteTask();
+  const [confirming, setConfirming] = useState(false);
+
+  function cycleStatus() {
+    if (updateMut.isPending) return;
+    updateMut.mutate({ id: task.id, patch: { status: NEXT_STATUS[task.status] } });
+  }
+
+  function onDeleteClick() {
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+    deleteMut.mutate(task.id);
+  }
+
   return (
-    <div
-      style={{
-        border: "1px solid #e5e7eb",
-        borderRadius: 8,
-        padding: 16,
-        marginBottom: 12,
-      }}
-    >
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-        <h3 style={{ margin: 0 }}>{task.title}</h3>
-        <span
-          style={{
-            background: s.bg,
-            color: s.fg,
-            padding: "2px 8px",
-            borderRadius: 999,
-            fontSize: 12,
-            fontWeight: 600,
-            whiteSpace: "nowrap",
-          }}
+    <article className={styles.card}>
+      <div className={styles.head}>
+        <h3 className={styles.title}>{task.title}</h3>
+        <button
+          type="button"
+          className={`${styles.badge} ${styles[task.status]}`}
+          onClick={cycleStatus}
+          disabled={updateMut.isPending}
+          aria-label={`status: ${STATUS_LABEL[task.status]} (click to change)`}
         >
-          {s.label}
-        </span>
+          {STATUS_LABEL[task.status]}
+        </button>
       </div>
-      {task.description && <p style={{ marginTop: 8, color: "#4b5563" }}>{task.description}</p>}
-    </div>
+
+      {task.description && <p className={styles.description}>{task.description}</p>}
+
+      <div className={styles.foot}>
+        <span className={styles.due}>
+          {task.due_date ? `due ${formatDueDate(task.due_date)}` : ""}
+        </span>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.action}
+            onClick={() => onEdit(task)}
+          >
+            edit
+          </button>
+          {confirming ? (
+            <>
+              <button
+                type="button"
+                className={`${styles.action} ${styles.danger}`}
+                onClick={onDeleteClick}
+              >
+                confirm
+              </button>
+              <button
+                type="button"
+                className={styles.action}
+                onClick={() => setConfirming(false)}
+              >
+                cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className={`${styles.action} ${styles.danger}`}
+              onClick={onDeleteClick}
+            >
+              delete
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
