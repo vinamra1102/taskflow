@@ -5,7 +5,7 @@ import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Layout from "@/components/Layout";
-import TaskList from "@/features/tasks/TaskList";
+import DashboardPage from "@/features/tasks/DashboardPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +26,7 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <Layout>
-                    <TaskList />
+                    <DashboardPage />
                   </Layout>
                 </ProtectedRoute>
               }

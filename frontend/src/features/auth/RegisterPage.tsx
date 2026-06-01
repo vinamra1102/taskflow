@@ -2,9 +2,10 @@ import { FormEvent, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { useAuth } from "./AuthContext";
+import styles from "./AuthPage.module.css";
 
 const schema = z.object({
-  email: z.string().email(),
+  email: z.string().email("enter a valid email"),
   password: z.string().min(8, "password must be at least 8 characters"),
 });
 
@@ -38,36 +39,42 @@ export default function RegisterPage() {
   }
 
   return (
-    <div style={{ maxWidth: 360, margin: "4rem auto" }}>
-      <h1>create account</h1>
-      <form onSubmit={onSubmit}>
-        <label>
-          email
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          password
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={8}
-          />
-        </label>
-        {error && <p style={{ color: "crimson" }}>{error}</p>}
-        <button type="submit" disabled={submitting}>
-          {submitting ? "creating…" : "register"}
-        </button>
-      </form>
-      <p>
-        already have an account? <Link to="/login">log in</Link>
-      </p>
+    <div className={styles.wrap}>
+      <div className={styles.card}>
+        <div className={styles.brand}>taskflow</div>
+        <p className={styles.subtitle}>create your account</p>
+        <form className={styles.form} onSubmit={onSubmit} noValidate>
+          <label className={styles.field}>
+            <span className={styles.label}>email</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              autoFocus
+              required
+            />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.label}>password</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+          </label>
+          {error && <p className={styles.error}>{error}</p>}
+          <button type="submit" className={styles.submit} disabled={submitting}>
+            {submitting ? "creating…" : "register"}
+          </button>
+        </form>
+        <div className={styles.footer}>
+          already have an account? <Link to="/login">log in</Link>
+        </div>
+      </div>
     </div>
   );
 }
