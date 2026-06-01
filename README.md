@@ -44,12 +44,16 @@ cp ../.env.example ../.env
 # edit ../.env — set DATABASE_URL and a real JWT_SECRET (use `openssl rand -hex 32`)
 ```
 
-Run migrations and start the API:
+Run migrations (from `api/`, where `alembic.ini` lives):
 
 ```bash
-# from the api/ directory
 alembic upgrade head
-uvicorn main:app --reload --port 8000
+```
+
+Start the API (from the repo root, so `.env` resolves and the `api.*` imports work):
+
+```bash
+uvicorn api.main:app --reload --port 8000
 ```
 
 The API is at http://localhost:8000, OpenAPI docs at http://localhost:8000/docs.
